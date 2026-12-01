@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>HORÁRIO 2027.1 — Distribuição de Carga Horária Docente</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic UI states */
+      --positive: #198038;
+      --warning: #7d5d00;
+      --focus: #0f62fe;
+
+      /* Card status tokens (Verde Alocada / Vermelho Não Alocada) */
+      --allocated-bg: #defbe6;
+      --allocated-border: #198038;
+      --allocated-ink: #0e6027;
+      --unallocated-bg: #fff1f1;
+      --unallocated-border: #da1e28;
+      --unallocated-ink: #a2191f;
+      --warning-bg: #fcf4d6;
+      --warning-border: #7d5d00;
+      --warning-ink: #5c4300;
+      --info-bg: #edf5ff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --backdrop-scrim: rgb(22 22 22 / 0.55);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-strong: 3px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      margin: 0;
+      letter-spacing: 0;
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header & Global Toolbar */
+    .app-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .header-title-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* KPI Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-tile.is-positive {
+      border-bottom: 2px solid var(--tertiary);
+    }
+
+    .kpi-tile.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    /* Buttons (Carbon square corners, crisp contrast) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 400;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn:disabled {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+      border-color: var(--outline-variant);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    .btn-neutral:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-success {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-success:hover:not(:disabled) {
+      background: var(--allocated-ink);
+    }
+
+    .btn-danger-outline {
+      background: var(--background);
+      color: var(--unallocated-ink);
+      border: 1px solid var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--unallocated-bg);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* 3-Step Navigation Bar */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      background: var(--surface-container);
+    }
+
+    .step-tab {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: 0;
+      border-right: var(--rule);
+      border-bottom: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-tab:last-child {
+      border-right: 0;
+    }
+    .step-tab:hover {
+      background: var(--surface-container-high);
+    }
+    .step-tab.is-active {
+      background: var(--background);
+      border-bottom: var(--indicator-strong);
+    }
+    .step-tab-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .step-tab.is-active .step-tab-num {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .step-tab-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Inline Banner / Toast Notification */
+    .inline-banner {
+      display: none;
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .inline-banner.is-visible {
+      display: flex;
+    }
+    .inline-banner.is-success {
+      background: var(--allocated-bg);
+      border-left-color: var(--tertiary);
+      color: var(--allocated-ink);
+    }
+    .inline-banner.is-error {
+      background: var(--unallocated-bg);
+      border-left-color: var(--error);
+      color: var(--unallocated-ink);
+    }
+    .inline-banner.is-warning {
+      background: var(--warning-bg);
+      border-left-color: var(--warning);
+      color: var(--warning-ink);
+    }
+
+    /* Step Panels */
+    .step-panel {
+      display: none;
+      gap: var(--space-lg);
+    }
+    .step-panel.is-active {
+      display: grid;
+    }
+
+    /* Asymmetric 8 + 4 Grid for Step 1 & Step 3 */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Form Controls (Carbon underline style) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-radius: 0;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .field-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+    .field-input.in-layer, .field-select.in-layer, .field-textarea.in-layer {
+      background: var(--background);
+    }
+    .field-error-text {
+      font-size: 0.8125rem;
+      color: var(--unallocated-ink);
+      font-weight: 500;
+      display: none;
+    }
+    .field-error-text.is-visible {
+      display: block;
+    }
+
+    /* Teacher Selector Row */
+    .teacher-select-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Availability Matrix */
+    .avail-table-wrap {
+      overflow-x: auto;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    .avail-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+    }
+
+    .avail-table th, .avail-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--rule);
+      text-align: center;
+    }
+
+    .avail-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .avail-table td:first-child, .avail-table th:first-child {
+      text-align: left;
+      padding-left: var(--space-md);
+      font-weight: 600;
+    }
+
+    .avail-toggle {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .avail-toggle.is-on {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Preset strip */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .filter-chip:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-chip.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .chip-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Active Teacher Context Bar in Step 2 */
+    .context-bar {
+      background: var(--info-bg);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Discipline Cards Grid & Direct Color Signaling */
+    .discipline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .disc-card {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+      border: var(--rule);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .disc-card.is-allocated {
+      background: var(--allocated-bg);
+      border-color: var(--allocated-border);
+      border-left: 4px solid var(--allocated-border);
+    }
+
+    .disc-card.is-unallocated {
+      background: var(--unallocated-bg);
+      border-color: var(--unallocated-border);
+      border-left: 4px solid var(--unallocated-border);
+    }
+
+    .disc-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .status-pill.is-green {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .status-pill.is-red {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .status-pill.is-blue {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .status-pill.is-warn {
+      background: var(--warning-bg);
+      color: var(--warning-ink);
+      border: 1px solid var(--warning-border);
+    }
+
+    .disc-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .disc-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .disc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Portaria 750/2024 Lock Box */
+    .portaria-box {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 4px solid var(--error);
+      background: var(--unallocated-bg);
+      color: var(--unallocated-ink);
+    }
+    .portaria-box.is-compliant {
+      border-left-color: var(--tertiary);
+      background: var(--allocated-bg);
+      color: var(--allocated-ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--error);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .portaria-box.is-compliant .progress-fill {
+      background: var(--tertiary);
+    }
+
+    /* Espelho Individual Printable Sheet */
+    .espelho-sheet {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .espelho-header {
+      border-bottom: 2px solid var(--on-surface);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Step Footer Navigation */
+    .step-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 50;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--background);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-2);
+      border-top: 4px solid var(--primary);
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      text-align: left;
+      border-left: 3px solid var(--outline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+      .step-tab {
+        border-right: 0;
+        border-bottom: var(--rule);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .teacher-select-row {
+        grid-template-columns: 1fr;
+      }
+      .header-actions .btn {
+        width: 100%;
+      }
+    }
+
+    /* Print styling for Espelho Individual */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: var(--background);
+      }
+      .page-grid {
+        max-width: 100%;
+        padding: 0;
+      }
+      .espelho-sheet {
+        border: 1px solid var(--on-surface);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Cabeçalho Institucional & Barra de Ações -->
+    <header class="app-header no-print">
+      <div class="header-top">
+        <div class="header-title-group">
+          <span class="label-mono">IFPB Campus Cajazeiras • Unidade de Indústria • Portaria 750/2024</span>
+          <h1 class="headline"><strong>HORÁRIO 2027.1</strong> — Alocação e Espelho Docente</h1>
+          <p class="helper-text">Planejamento em 3 etapas com sinalização visual direta das disciplinas, cadastro dinâmico de docentes e trava automática de carga horária mínima.</p>
+          <p class="label-mono" id="last-update-stamp">Última atualização: —</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary" onclick="loadInitialBase(this)">📥 Carregar Base Inicial (2026.2/2027.1)</button>
+          <button type="button" class="btn" onclick="openNewTeacherModal()">➕ Cadastrar Novo Docente</button>
+          <button type="button" class="btn btn-neutral" onclick="openDisciplineModal()">➕ Cadastrar Nova Disciplina / Modificar</button>
+          <button type="button" class="btn btn-success" onclick="exportConsolidatedCSV()">📥 Exportar Distribuição Total Consolidada (CSV/Excel)</button>
+        </div>
+      </div>
+
+      <!-- Indicadores Globais -->
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="label-mono">Docentes na Lista Oficial</span>
+          <span class="kpi-value" id="kpi-teachers">0</span>
+          <span class="helper-text" id="kpi-teachers-sub">0 com cadastro salvo</span>
+        </div>
+        <div class="kpi-tile is-positive">
+          <span class="label-mono">Disciplinas Alocadas (Verde)</span>
+          <span class="kpi-value" id="kpi-allocated">0</span>
+          <span class="helper-text" id="kpi-allocated-sub">0 h-aula distribuídas</span>
+        </div>
+        <div class="kpi-tile is-error">
+          <span class="label-mono">Não Alocadas (Vermelho)</span>
+          <span class="kpi-value" id="kpi-unallocated">0</span>
+          <span class="helper-text" id="kpi-unallocated-sub">Aguardando atribuição</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Conformidade Portaria 750/2024</span>
+          <span class="kpi-value" id="kpi-portaria">0 / 0</span>
+          <span class="helper-text">Docentes com mínimo ≥ 10 h-aula</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner de feedback inline -->
+    <div id="global-banner" class="inline-banner no-print" role="status" aria-live="polite">
+      <span id="global-banner-text"></span>
+      <button type="button" class="btn btn-sm btn-neutral" onclick="hideBanner()">Fechar</button>
+    </div>
+
+    <!-- Navegação em 3 Etapas Intuitivas -->
+    <nav class="stepper no-print" aria-label="Etapas do Planejamento">
+      <button type="button" class="step-tab is-active" id="step-tab-1" onclick="goToStep(1)">
+        <span class="step-tab-num">Etapa 1 de 3</span>
+        <span class="step-tab-title">Docente, Regime e Disponibilidade</span>
+      </button>
+      <button type="button" class="step-tab" id="step-tab-2" onclick="goToStep(2)">
+        <span class="step-tab-num">Etapa 2 de 3</span>
+        <span class="step-tab-title">Blocos de Cursos e Disciplinas (Verde/Vermelho)</span>
+      </button>
+      <button type="button" class="step-tab" id="step-tab-3" onclick="goToStep(3)">
+        <span class="step-tab-num">Etapa 3 de 3</span>
+        <span class="step-tab-title">Espelho Individual e Portaria 750/2024</span>
+      </button>
+    </nav>
+
+    <!-- ETAPA 1: DOCENTE, REGIME E DISPONIBILIDADE -->
+    <section id="step-panel-1" class="step-panel is-active">
+      <div class="split-grid">
+        <div class="layer">
+          <div class="section-head">
+            <span class="label-mono">Etapa 1 • Seleção e Jornada</span>
+            <h2 class="section-title">Identificação do Docente e Turnos Disponíveis</h2>
+          </div>
+
+          <div class="teacher-select-row">
+            <div class="field-group">
+              <label class="field-label" for="step1-teacher-select">Selecionar Docente da Lista Oficial</label>
+              <select id="step1-teacher-select" class="field-select" onchange="selectTeacher(this.value)"></select>
+            </div>
+            <button type="button" class="btn" onclick="openNewTeacherModal()">➕ Cadastrar Novo Docente</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="step1-teacher-area">Núcleo / Área de Atuação</label>
+              <select id="step1-teacher-area" class="field-select" onchange="updateTeacherField('area', this.value)">
+                <option value="Mecânica">Mecânica</option>
+                <option value="Elétrica">Elétrica</option>
+                <option value="Segurança / SMS">Segurança / SMS</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="step1-teacher-regime">Regime de Trabalho</label>
+              <select id="step1-teacher-regime" class="field-select" onchange="updateTeacherField('regime', this.value)">
+                <option value="DE">DE (Dedicação Exclusiva)</option>
+                <option value="40h">40h Semanais</option>
+                <option value="20h">20h Semanais</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Dias e Turnos de Disponibilidade (Clique para ativar/desativar)</span>
+            <div class="chip-row">
+              <button type="button" class="filter-chip" onclick="applyAvailabilityPreset('MT')">Seg–Sex: Manhã + Tarde</button>
+              <button type="button" class="filter-chip" onclick="applyAvailabilityPreset('TN')">Seg–Sex: Tarde + Noite</button>
+              <button type="button" class="filter-chip" onclick="applyAvailabilityPreset('ALL')">Integral (M + T + N)</button>
+              <button type="button" class="filter-chip" onclick="applyAvailabilityPreset('CLEAR')">Limpar Grade</button>
+            </div>
+          </div>
+
+          <div class="avail-table-wrap">
+            <table class="avail-table" aria-label="Grade de Disponibilidade Semanal">
+              <thead>
+                <tr>
+                  <th>Turno / Horário</th>
+                  <th>Segunda</th>
+                  <th>Terça</th>
+                  <th>Quarta</th>
+                  <th>Quinta</th>
+                  <th>Sexta</th>
+                </tr>
+              </thead>
+              <tbody id="avail-matrix-body"></tbody>
+            </table>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="step1-teacher-notes">Observações Pedagógicas / Restrições de Horário</label>
+            <textarea id="step1-teacher-notes" class="field-textarea" oninput="updateTeacherField('notes', this.value)"></textarea>
+          </div>
+        </div>
+
+        <!-- Painel Lateral de Resumo do Docente -->
+        <aside class="layer">
+          <div>
+            <span class="label-mono">Resumo Imediato do Docente</span>
+            <h3 class="subhead" id="step1-summary-name">—</h3>
+            <p class="helper-text" id="step1-summary-meta">—</p>
+          </div>
+
+          <div id="step1-portaria-box" class="portaria-box">
+            <div class="disc-card-top">
+              <strong id="step1-portaria-title">Carga Horária Atual</strong>
+              <span class="label-mono" id="step1-portaria-hours">0 h-aula</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="step1-portaria-bar" style="width: 0%;"></div>
+            </div>
+            <p class="helper-text" id="step1-portaria-msg"></p>
+          </div>
+
+          <div class="layer-white">
+            <span class="label-mono">Disciplinas Vinculadas Neste Momento</span>
+            <div id="step1-assigned-list"></div>
+          </div>
+
+          <button type="button" class="btn" onclick="goToStep(2)">Avançar para Etapa 2: Selecionar Disciplinas →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: BLOCOS DE CURSOS E ALOCAÇÃO DE DISCIPLINAS -->
+    <section id="step-panel-2" class="step-panel">
+      <div class="context-bar">
+        <div>
+          <span class="label-mono">Alocação Ativa • Clique nos cartões Vermelhos para alocar</span>
+          <div id="step2-active-teacher-info" class="subhead">—</div>
+          <p class="helper-text" id="step2-active-teacher-sub">—</p>
+        </div>
+        <div class="header-actions">
+          <div class="field-group">
+            <label class="field-label" for="step2-quick-teacher">Trocar Docente em Alocação</label>
+            <select id="step2-quick-teacher" class="field-select" onchange="selectTeacher(this.value)"></select>
+          </div>
+          <button type="button" class="btn btn-neutral" onclick="openDisciplineModal()">➕ Cadastrar Nova Disciplina / Modificar</button>
+        </div>
+      </div>
+
+      <!-- Filtros por Bloco de Curso -->
+      <div class="layer">
+        <div class="field-group">
+          <span class="field-label">Blocos de Cursos (Catálogo Completo)</span>
+          <div class="chip-row" id="course-filter-chips"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="step2-search">Buscar Disciplina ou Turma</label>
+            <input type="text" id="step2-search" class="field-input" oninput="setFilterSearch(this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="step2-status-filter">Filtrar por Status Visual</label>
+            <select id="step2-status-filter" class="field-select" onchange="setFilterStatus(this.value)">
+              <option value="ALL">Todas as Disciplinas</option>
+              <option value="UNALLOCATED">⚠️ Somente Não Alocadas (Vermelho)</option>
+              <option value="ALLOCATED">✓ Somente Alocadas (Verde)</option>
+              <option value="CURRENT_TEACHER">★ Somente do Docente Atual</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="step2-area-filter">Filtrar por Núcleo / Área</label>
+            <select id="step2-area-filter" class="field-select" onchange="setFilterArea(this.value)">
+              <option value="ALL">Todas as Áreas</option>
+              <option value="Mecânica">Mecânica</option>
+              <option value="Elétrica">Elétrica</option>
+              <option value="Segurança / SMS">Segurança / SMS</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listagem de Cartões das Disciplinas -->
+      <div id="discipline-cards-container" class="discipline-grid"></div>
+
+      <div class="step-footer">
+        <button type="button" class="btn btn-neutral" onclick="goToStep(1)">← Voltar para Etapa 1</button>
+        <button type="button" class="btn" onclick="goToStep(3)">Avançar para Etapa 3: Espelho Individual →</button>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: ESPELHO INDIVIDUAL & CONSOLIDAÇÃO -->
+    <section id="step-panel-3" class="step-panel">
+      <div class="split-grid">
+        <!-- Espelho Individual (Área de Impressão) -->
+        <div>
+          <div class="espelho-sheet" id="espelho-printable">
+            <div class="espelho-header">
+              <div>
+                <span class="label-mono">IFPB Campus Cajazeiras • Unidade de Indústria</span>
+                <h2 class="section-title">Espelho Individual do Docente — HORÁRIO 2027.1</h2>
+              </div>
+              <div id="espelho-status-badge"></div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <span class="label-mono">Docente</span>
+                <strong id="espelho-name">—</strong>
+              </div>
+              <div>
+                <span class="label-mono">Núcleo / Área</span>
+                <strong id="espelho-area">—</strong>
+              </div>
+              <div>
+                <span class="label-mono">Regime de Trabalho</span>
+                <strong id="espelho-regime">—</strong>
+              </div>
+              <div>
+                <span class="label-mono">Carga Semanal Alocada</span>
+                <strong id="espelho-total-hours">0 h-aula</strong>
+              </div>
+            </div>
+
+            <div>
+              <span class="label-mono">Turnos de Disponibilidade Informados</span>
+              <div id="espelho-availability" class="helper-text"></div>
+            </div>
+
+            <div>
+              <span class="label-mono">Disciplinas e Turmas Alocadas</span>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Bloco / Curso</th>
+                      <th>Turma / Semestre</th>
+                      <th>Disciplina</th>
+                      <th>Turno</th>
+                      <th class="num-cell">h-aula/Sem</th>
+                    </tr>
+                  </thead>
+                  <tbody id="espelho-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <span class="label-mono">Observações / Restrições</span>
+              <p class="helper-text" id="espelho-notes">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles da Etapa 3 e Trava Portaria 750/2024 -->
+        <aside class="layer no-print">
+          <div class="field-group">
+            <label class="field-label" for="step3-teacher-select">Visualizar Espelho de Outro Docente</label>
+            <select id="step3-teacher-select" class="field-select" onchange="selectTeacher(this.value)"></select>
+          </div>
+
+          <div id="step3-portaria-box" class="portaria-box">
+            <div class="disc-card-top">
+              <strong id="step3-portaria-title">Trava Automática — Portaria 750/2024</strong>
+              <span class="label-mono" id="step3-portaria-hours">0 / 10 h-aula</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="step3-portaria-bar" style="width: 0%;"></div>
+            </div>
+            <p class="helper-text" id="step3-portaria-msg"></p>
+          </div>
+
+          <div class="field-group">
+            <button type="button" class="btn btn-success" id="btn-save-teacher" onclick="saveCurrentTeacher()">💾 Salvar Cadastro</button>
+            <button type="button" class="btn" onclick="registerNextTeacher()">➕ Cadastrar Próximo Professor</button>
+            <button type="button" class="btn btn-secondary" onclick="printEspelho()">🖨️ Imprimir Espelho</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadEspelhoHTML()">💾 Baixar Espelho (para imprimir/PDF)</button>
+            <button type="button" class="btn btn-neutral" onclick="copyEspelho()">📋 Copiar Espelho</button>
+            <button type="button" class="btn btn-neutral" onclick="exportConsolidatedCSV()">📥 Exportar Distribuição Total Consolidada (CSV/Excel)</button>
+          </div>
+
+          <button type="button" class="btn btn-neutral" onclick="goToStep(2)">← Voltar para Etapa 2 (Alocar Disciplinas)</button>
+        </aside>
+      </div>
+
+      <!-- Quadro Consolidado de Todos os Docentes -->
+      <div class="layer no-print">
+        <div class="header-top">
+          <div>
+            <span class="label-mono">Visão Consolidada • Unidade de Indústria</span>
+            <h3 class="subhead">Quadro Geral de Distribuição Docente (2027.1)</h3>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="consolidated-area-filter">Filtrar Quadro por Área</label>
+            <select id="consolidated-area-filter" class="field-select" onchange="renderConsolidatedTable()">
+              <option value="ALL">Todas as Áreas</option>
+              <option value="Mecânica">Mecânica</option>
+              <option value="Elétrica">Elétrica</option>
+              <option value="Segurança / SMS">Segurança / SMS</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Docente</th>
+                <th>Núcleo / Área</th>
+                <th>Regime</th>
+                <th class="num-cell">Disciplinas</th>
+                <th class="num-cell">h-aula/Sem</th>
+                <th>Portaria 750/2024</th>
+                <th>Cadastro</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="consolidated-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL 1: CADASTRAR NOVO DOCENTE -->
+  <div id="modal-new-teacher" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-new-teacher-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label-mono">Lista Oficial de Docentes</span>
+          <h2 class="section-title" id="modal-new-teacher-title">➕ Cadastrar Novo Docente</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-neutral" onclick="closeNewTeacherModal()" aria-label="Fechar janela">Fechar</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="new-teacher-name">Nome do Professor</label>
+        <input type="text" id="new-teacher-name" class="field-input" autocomplete="off">
+        <span class="field-error-text" id="new-teacher-name-error"></span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="new-teacher-area">Núcleo / Área</label>
+          <select id="new-teacher-area" class="field-select">
+            <option value="Mecânica">Mecânica</option>
+            <option value="Elétrica">Elétrica</option>
+            <option value="Segurança / SMS">Segurança / SMS</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="new-teacher-regime">Regime de Trabalho</label>
+          <select id="new-teacher-regime" class="field-select">
+            <option value="DE">DE (Dedicação Exclusiva)</option>
+            <option value="40h">40h</option>
+            <option value="20h">20h</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="helper-text">Ao confirmar, o novo docente será adicionado dinamicamente à lista oficial de professores selecionáveis, podendo configurar jornada, dias/turnos e vincular disciplinas imediatamente.</p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-neutral" onclick="closeNewTeacherModal()">Cancelar</button>
+        <button type="button" class="btn" onclick="submitNewTeacher()">Confirmar Cadastro do Docente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CADASTRAR NOVA DISCIPLINA / MODIFICAR -->
+  <div id="modal-discipline" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-discipline-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label-mono">Catálogo de Blocos de Cursos</span>
+          <h2 class="section-title" id="modal-discipline-title">➕ Cadastrar Nova Disciplina / Modificar</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-neutral" onclick="closeDisciplineModal()" aria-label="Fechar janela">Fechar</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="disc-edit-select">Operação (Criar Nova ou Selecionar Existente para Modificar)</label>
+        <select id="disc-edit-select" class="field-select" onchange="loadDisciplineIntoModal(this.value)"></select>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="disc-course">Bloco / Curso</label>
+          <select id="disc-course" class="field-select">
+            <option value="IMEC">IMEC</option>
+            <option value="BECA">BECA</option>
+            <option value="SMS">SMS</option>
+            <option value="INTEL">INTEL</option>
+            <option value="TEL">TEL</option>
+            <option value="BEC">BEC</option>
+            <option value="Edificações">Edificações</option>
+            <option value="Meio Ambiente">Meio Ambiente</option>
+            <option value="Optativas">Optativas</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="disc-turma">Turma / Semestre</label>
+          <input type="text" id="disc-turma" class="field-input">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="disc-name">Nome da Disciplina</label>
+        <input type="text" id="disc-name" class="field-input">
+        <span class="field-error-text" id="disc-name-error"></span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="disc-hours">Carga Horária Semanal (h-aula)</label>
+          <input type="number" id="disc-hours" class="field-input" min="1" max="16" value="4">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="disc-area">Núcleo / Área</label>
+          <select id="disc-area" class="field-select">
+            <option value="Mecânica">Mecânica</option>
+            <option value="Elétrica">Elétrica</option>
+            <option value="Segurança / SMS">Segurança / SMS</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="disc-shift">Turno Sugerido</label>
+          <select id="disc-shift" class="field-select">
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noite">Noite</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="disc-delete-btn" style="display:none; margin-right:auto;" onclick="deleteDisciplineFromModal(this)">🗑️ Excluir Disciplina</button>
+        <button type="button" class="btn btn-neutral" onclick="closeDisciplineModal()">Cancelar</button>
+        <button type="button" class="btn" onclick="submitDisciplineModal()">Salvar Disciplina</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-copy" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-copy-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label-mono">Cópia manual</span>
+          <h2 class="section-title" id="modal-copy-title">📋 Copiar Espelho</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-neutral" onclick="closeCopyModal()">Fechar</button>
+      </div>
+      <p class="helper-text">O navegador bloqueou a cópia automática. O texto abaixo já está selecionado: pressione Ctrl+C (ou Cmd+C no Mac).</p>
+      <textarea id="copy-textarea" class="field-textarea" style="min-height:240px" readonly></textarea>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const PORTARIA_MIN_HOURS = 10;
+    const DAYS = [
+      { key: `seg`, label: `Segunda` },
+      { key: `ter`, label: `Terça` },
+      { key: `qua`, label: `Quarta` },
+      { key: `qui`, label: `Quinta` },
+      { key: `sex`, label: `Sexta` }
+    ];
+    const SHIFTS = [
+      { key: `M`, label: `Manhã (M1–M6)` },
+      { key: `T`, label: `Tarde (T1–T6)` },
+      { key: `N`, label: `Noite (N1–N4)` }
+    ];
+    const COURSE_BLOCKS = [
+      `ALL`, `IMEC`, `BECA`, `SMS`, `INTEL`, `TEL`, `BEC`, `Edificações`, `Meio Ambiente`, `Optativas`
+    ];
+
+    // Base 2026.2 → 2027.1: todos os docentes da Unidade de Indústria (21) e disciplinas ministradas por eles em 2026.2.
+    // INTEL (1º ao 3º) mantido conforme 2026.2; IMEC 2027.1 acrescentado (matriz PPC 2024). TEL: apenas P3 e P4 em 2027.1.
+    const BASE_TEACHERS = [
+      [`anrafel`, `Prof. Dr. Anrafel Silva Meira`, `Mecânica`, `DE`, `Mecânica Aplicada, Mecânica Geral, Resistência dos Materiais e Robótica Industrial.`],
+      [`edleusom`, `Prof. Me. Edleusom Saraiva da Silva`, `Elétrica`, `DE`, `Instalações Elétricas, Projetos Elétricos e Lab. Sistemas Digitais.`],
+      [`fabioa`, `Prof. Dr. Fábio Araújo de Lima`, `Mecânica`, `DE`, `Sistemas de Manufatura e Automação (TEL).`],
+      [`fabiox`, `Prof. Esp. Fábio Xavier Guedes Filho`, `Elétrica`, `40h`, `Sistemas de Controle, Eletrônica de Potência e Lab. Sistemas de Controle (substituto).`],
+      [`francisco`, `Prof. Dr. Francisco Augusto Vieira da Silva`, `Mecânica`, `DE`, `Elementos de Máquinas (TEL).`],
+      [`geronimo`, `Prof. Me. Gerônimo Barbosa Alexandre`, `Elétrica`, `DE`, `Máquinas Elét. e Comandos, Automação Industrial, Projetos Elétricos e Redes.`],
+      [`gilderlan`, `Prof. Dr. Gilderlan Rodrigues Oliveira`, `Segurança / SMS`, `DE`, `Coordenador. Instalações Elétricas (BECA P9) e Comandos (TEL).`],
+      [`heron`, `Prof. Me. Heron de Lima Gomes e Martins`, `Segurança / SMS`, `40h`, `Segurança do Trabalho, Extensão II, HST e Fund. de Gestão (OPT) (substituto).`],
+      [`jailton`, `Prof. Me. Jailton Ferreira Moreira`, `Elétrica`, `DE`, `Modelagem e Simulação, Instalações Elétricas e laboratórios (BECA).`],
+      [`jani`, `Prof.ª Ma. Cidronia Janiclebia Buriti Rodrigues`, `Segurança / SMS`, `DE`, `Metodologia, Segurança, Extensão II, Qualidade SMS e SST.`],
+      [`joab`, `Prof. Dr. Joab Sobreira de Andrade`, `Mecânica`, `DE`, `Mecânica dos Fluidos, Termodinâmica, Desenho Técnico e Refrigeração.`],
+      [`jose`, `Prof. Me. José Tavares de Luna Neto`, `Elétrica`, `DE`, `Circuitos Elétricos, Máquinas Elétricas e Proj. Elétricos (OPT).`],
+      [`leandro`, `Prof. Dr. Leandro Honorato de Souza Silva`, `Elétrica`, `20h`, `Sistemas Digitais, Sistemas Embarcados e IA e Aprendizado de Máquina.`],
+      [`leonardo`, `Prof. Me. Leonardo Pereira de Lucena Silva`, `Mecânica`, `DE`, `Extensão I, Estruturas Metálicas e Desenho Técnico (Turma B).`],
+      [`marco`, `Prof. Me. Marco Damasceno de Sousa`, `Elétrica`, `DE`, `Eletrônica, Lab. Eletrônica, Eletricidade e FAE.`],
+      [`martiliano`, `Prof. Me. Martiliano Soares Filho`, `Mecânica`, `DE`, `Produção e Máquinas EM (TEL).`],
+      [`nathan`, `Prof. Me. Nathan Luan Dutra Sarmento`, `Mecânica`, `DE`, `Intro. Eng. Controle e Automação, Pré-Cálculo, Circuitos e Eletrônica (TEL).`],
+      [`paulo`, `Prof. Me. Paulo Ricardo de Oliveira Queiroz`, `Mecânica`, `DE`, `Tecnologia dos Materiais e Processos de Fabricação.`],
+      [`rairton`, `Prof. Me. Rairton Helder Façanha Júnior`, `Mecânica`, `DE`, `CAD, Manutenção (TEL) e Metrologia (OPT).`],
+      [`raphaell`, `Prof. Dr. Raphaell Maciel de Sousa`, `Elétrica`, `DE`, `Análise de Sinais, Instrumentação, Redes Industriais e Controle Inteligente.`],
+      [`romualdo`, `Prof. Dr. Romualdo Figueiredo de Sousa`, `Mecânica`, `DE`, `Mec. dos Fluidos (BEC), Pneumática e Hidráulica, Sistemas e Dispositivos e Manut. Ind. (OPT).`]
+    ];
+
+    // [curso, turma, disciplina, h-aula/sem, turno (M/T/N), docente, área (só se sem docente)]
+    const BASE_DISCIPLINES = [
+      [`BECA`,`P1 - BECA`,`Intro. à Eng. de Controle e Automação`,3,`M`,`nathan`],
+      [`BECA`,`Turmas Extras`,`Pré-Cálculo e Ferramentas (Turma Extra)`,3,`M`,`nathan`],
+      [`BECA`,`P2 - BECA`,`Tecnologia dos Materiais`,4,`T`,`paulo`],
+      [`BECA`,`P2 - BECA`,`Desenho Técnico — Turma A`,4,`T`,`joab`],
+      [`BECA`,`P2 - BECA`,`Desenho Técnico — Turma B`,4,`T`,`leonardo`],
+      [`BECA`,`P2 - BECA`,`Segurança do Trabalho`,3,`T`,`heron`],
+      [`BECA`,`P3 - BECA`,`Metodologia`,2,`M`,`jani`],
+      [`BECA`,`P4 - BECA`,`Sistemas Digitais`,3,`T`,`leandro`],
+      [`BECA`,`P4 - BECA`,`Lab. Sistemas Digitais`,2,`T`,`edleusom`],
+      [`BECA`,`P4 - BECA`,`Mecânica Aplicada`,4,`T`,`anrafel`],
+      [`BECA`,`P5 - BECA`,`Análise de Sinais e Sistemas`,4,`M`,`raphaell`],
+      [`BECA`,`P5 - BECA`,`Resistência dos Materiais`,4,`M`,`anrafel`],
+      [`BECA`,`P5 - BECA`,`Circuitos Elétricos`,4,`M`,`jose`],
+      [`BECA`,`P5 - BECA`,`Lab. Circuitos Elétricos`,2,`M`,`jailton`],
+      [`BECA`,`P5 - BECA`,`Mecânica dos Fluidos`,4,`M`,`joab`],
+      [`BECA`,`P5 - BECA`,`Termodinâmica Aplicada`,3,`M`,`joab`],
+      [`BECA`,`P6 - BECA`,`Eletrônica`,4,`T`,`marco`],
+      [`BECA`,`P6 - BECA`,`Lab. Eletrônica`,2,`M`,`marco`],
+      [`BECA`,`P6 - BECA`,`Modelagem e Simulação`,4,`T`,`jailton`],
+      [`BECA`,`P6 - BECA`,`Sistemas e Dispositivos Mecânicos`,3,`T`,`romualdo`],
+      [`BECA`,`P6 - BECA`,`IA e Aprendizado de Máquina`,3,`T`,`leandro`],
+      [`BECA`,`P6 - BECA`,`Processos de Fabricação`,4,`T`,`paulo`],
+      [`BECA`,`P7 - BECA`,`Sistemas de Controle`,3,`M`,`fabiox`],
+      [`BECA`,`P7 - BECA`,`Máquinas Elétricas e Comandos`,4,`M`,`geronimo`],
+      [`BECA`,`P7 - BECA`,`Lab. Máquinas Elétricas e Comandos`,2,`M`,`jailton`],
+      [`BECA`,`P7 - BECA`,`Instrumentação Eletrônica e Industrial`,4,`M`,`raphaell`],
+      [`BECA`,`P7 - BECA`,`Sistemas Embarcados`,4,`M`,`leandro`],
+      [`BECA`,`P7 - BECA`,`Eletrônica de Potência`,3,`T`,`fabiox`],
+      [`BECA`,`P8 - BECA`,`Extensão I — Turma A`,3,`M`,`leonardo`],
+      [`BECA`,`P8 - BECA`,`Extensão I — Turma B`,3,`M`,`leonardo`],
+      [`BECA`,`P8 - BECA`,`Sistemas de Automação Industrial`,4,`T`,`geronimo`],
+      [`BECA`,`P8 - BECA`,`Controle Inteligente`,3,`T`,`raphaell`],
+      [`BECA`,`P8 - BECA`,`Pneumática e Hidráulica`,4,`T`,`romualdo`],
+      [`BECA`,`P8 - BECA`,`Introdução à Robótica Industrial`,3,`T`,`anrafel`],
+      [`BECA`,`P8 - BECA`,`Lab. Sistemas de Controle`,3,`T`,`fabiox`],
+      [`BECA`,`P9 - BECA`,`Sistemas de Manufatura`,4,`M`,`fabioa`],
+      [`BECA`,`P9 - BECA`,`Projeto de Instalações Elétricas`,3,`M`,`gilderlan`],
+      [`BECA`,`P9 - BECA`,`Lab. Instalações Elétricas`,3,`M`,`gilderlan`],
+      [`BECA`,`P9 - BECA`,`Redes Industriais`,3,`M`,`raphaell`],
+      [`BECA`,`P9 - BECA`,`Extensão II — Prof.ª Jani`,3,`T`,`jani`],
+      [`BECA`,`P9 - BECA`,`Extensão II — Prof. Heron`,3,`T`,`heron`],
+      [`Optativas`,`Optativa - BECA`,`Manutenção Industrial (OPT.)`,4,`M`,`romualdo`],
+      [`Optativas`,`Optativa - BECA`,`Fundamentos de Gestão (OPT.)`,4,`M`,`heron`],
+      [`Optativas`,`Optativa - BECA`,`Metrologia (OPT.)`,3,`T`,`rairton`],
+      [`BEC`,`P3 - BEC`,`Mecânica Geral`,5,`T`,`anrafel`],
+      [`BEC`,`P4 - BEC`,`Mecânica dos Fluidos`,4,`M`,`romualdo`],
+      [`BEC`,`P6 - BEC`,`Circuitos Elétricos`,3,`M`,`jose`],
+      [`BEC`,`P7 - BEC`,`Instalações Elétricas`,3,`T`,`jailton`],
+      [`BEC`,`P7 - BEC`,`Segurança`,3,`T`,`jani`],
+      [`BEC`,`P9 - BEC`,`Estruturas Metálicas`,4,`T`,`leonardo`],
+      [`Optativas`,`Optativa - BEC`,`Projetos Elétricos (OPT.)`,3,`N`,`jose`],
+      [`INTEL`,`1º INTEL`,`Tecnologia Mecânica — Turma A`,3,`M`,`martiliano`],
+      [`INTEL`,`1º INTEL`,`Tecnologia Mecânica — Turma B`,3,`M`,`francisco`],
+      [`INTEL`,`1º INTEL`,`CAD — Turma A`,3,`M`,`rairton`],
+      [`INTEL`,`1º INTEL`,`CAD — Turma B`,3,`M`,`nathan`],
+      [`INTEL`,`1º INTEL`,`Eletricidade`,2,`T`,`nathan`],
+      [`INTEL`,`2º INTEL`,`Circuitos Elétricos`,2,`M`,`fabiox`],
+      [`INTEL`,`2º INTEL`,`HST`,2,`M`,`heron`],
+      [`INTEL`,`2º INTEL`,`Elementos e Equipamentos`,2,`M`,`francisco`],
+      [`INTEL`,`2º INTEL`,`Refrigeração`,2,`T`,`joab`],
+      [`INTEL`,`2º INTEL`,`Projetos Elétricos`,2,`T`,`edleusom`],
+      [`INTEL`,`3º INTEL`,`Manutenção`,2,`M`,`francisco`],
+      [`INTEL`,`3º INTEL`,`IEER`,3,`M`,`marco`],
+      [`INTEL`,`3º INTEL`,`Redes de Distribuição`,4,`M`,`jose`],
+      [`INTEL`,`3º INTEL`,`Máquinas e Comandos`,3,`M`,`fabiox`],
+      [`INTEL`,`3º INTEL`,`Automação`,3,`M`,`fabioa`],
+      [`TEL`,`P3 - TEL`,`Projetos Elétricos`,4,`N`,`geronimo`],
+      [`TEL`,`P3 - TEL`,`Circuitos Elétricos`,2,`N`,`nathan`],
+      [`TEL`,`P3 - TEL`,`Produção`,4,`N`,`martiliano`],
+      [`TEL`,`P3 - TEL`,`Refrigeração`,2,`N`,`joab`],
+      [`TEL`,`P3 - TEL`,`Eletrônica`,2,`N`,`nathan`],
+      [`TEL`,`P3 - TEL`,`Máquinas Elétricas`,2,`N`,`jose`],
+      [`TEL`,`P4 - TEL`,`Comandos`,4,`N`,`gilderlan`],
+      [`TEL`,`P4 - TEL`,`Redes`,4,`N`,`geronimo`],
+      [`TEL`,`P4 - TEL`,`Instalações Elétricas`,4,`N`,`edleusom`],
+      [`TEL`,`P4 - TEL`,`Manutenção`,2,`N`,`rairton`],
+      [`TEL`,`P4 - TEL`,`FAE`,2,`N`,`marco`],
+      [`TEL`,`P4 - TEL`,`Automação`,4,`N`,`fabioa`],
+      [`Edificações`,`1º INTED`,`Qualidade SMS`,2,`T`,`jani`],
+      [`Edificações`,`3º INTED`,`Instalações Elétricas`,2,`M`,`edleusom`],
+      [`Edificações`,`P3 - TED`,`Projetos Elétricos`,4,`N`,`edleusom`],
+      [`Edificações`,`P2 - TED`,`HST`,2,`N`,`heron`],
+      [`Meio Ambiente`,`2º MA`,`SST`,2,`N`,`jani`],
+      // Integrado em Mecânica (IMEC) 2027.1 — disciplinas específicas (matriz PPC 2024), a alocar
+      [`IMEC`,`1º Ano`,`Metrologia e Desenho Técnico Mecânico`,4,`M`,null,`Mecânica`],
+      [`IMEC`,`1º Ano`,`Tecnologia dos Materiais`,2,`M`,null,`Mecânica`],
+      [`IMEC`,`1º Ano`,`Eletricidade e Acionamentos Elétricos`,3,`M`,null,`Elétrica`],
+      [`IMEC`,`1º Ano`,`Segurança do Trabalho e Controle de Qualidade`,3,`M`,null,`Segurança / SMS`]
+    ];
+
+    function buildInitialTeachers() {
+      return BASE_TEACHERS.map(function(r) {
+        const id = `t-` + r[0];
+        const shifts = BASE_DISCIPLINES.filter(function(d) { return d[5] === r[0]; }).map(function(d) { return d[4]; });
+        const hasN = shifts.indexOf(`N`) >= 0;
+        const base = hasN ? [`T`, `N`] : [`M`, `T`];
+        const av = {};
+        DAYS.forEach(function(d) { av[d.key] = base.slice(); });
+        return { id: id, name: r[1], area: r[2], regime: r[3], availability: av, notes: r[4], saved: false, isCustom: false };
+      });
+    }
+
+    function buildInitialDisciplines(withBaseAllocations) {
+      const SH = { M: `Manhã`, T: `Tarde`, N: `Noite` };
+      return BASE_DISCIPLINES.map(function(r, i) {
+        const owner = r[5] ? BASE_TEACHERS.filter(function(t) { return t[0] === r[5]; })[0] : null;
+        return {
+          id: `d-base-` + i, course: r[0], turma: r[1], name: r[2], weeklyHours: r[3],
+          area: owner ? owner[2] : r[6], shift: SH[r[4]],
+          teacherId: (withBaseAllocations && owner) ? `t-` + owner[0] : null, isCustom: false
+        };
+      });
+    }
+
+    let appState = {
+      activeStep: 1,
+      selectedTeacherId: `t-gilderlan`,
+      teachers: buildInitialTeachers(),
+      disciplines: buildInitialDisciplines(true)
+    };
+
+    let uiFilters = {
+      course: `ALL`,
+      search: ``,
+      status: `ALL`,
+      area: `ALL`
+    };
+
+    const LS_KEY = `horario2027_1_estado_v3`;
+    let isRestoring = false;
+
+    function formatStamp(iso) {
+      if (!iso) return `—`;
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return `—`;
+      return d.toLocaleDateString(`pt-BR`) + ` às ` + d.toLocaleTimeString(`pt-BR`, { hour: `2-digit`, minute: `2-digit` });
+    }
+
+    function renderLastUpdate() {
+      const el = document.getElementById(`last-update-stamp`);
+      const modo = syncState === `ok` ? ` • 🟢 Compartilhado com a reunião (sincronizado)` : (syncState === `readonly` ? ` • 🟠 Sem permissão para gravar no registro compartilhado (peça acesso de Colaborador/Editor)` : ` • ⚪ Salvo apenas neste navegador`);
+      if (el) el.textContent = `Última atualização: ` + (appState.lastUpdated ? formatStamp(appState.lastUpdated) : `base inicial (sem alterações salvas)`) + modo;
+    }
+
+    let sharedDoc = null, lastWrittenJson = ``, saveTimer = null, syncState = `local`, firstSnapshot = true;
+
+    function scheduleRemoteSave() {
+      if (!sharedDoc) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function() {
+        const json = JSON.stringify(appState);
+        lastWrittenJson = json;
+        sharedDoc.set({ json: json, updatedAt: appState.lastUpdated || `` }).then(function() {
+          syncState = `ok`;
+          renderLastUpdate();
+        }).catch(function() {
+          syncState = `readonly`;
+          renderLastUpdate();
+        });
+      }, 700);
+    }
+
+    function applyRemote(data) {
+      try {
+        if (!data || typeof data.json !== `string`) return;
+        const remote = JSON.parse(data.json);
+        if (!remote || !Array.isArray(remote.teachers) || !Array.isArray(remote.disciplines)) return;
+        const keepStep = appState.activeStep;
+        const keepTeacher = appState.selectedTeacherId;
+        remote.activeStep = keepStep || remote.activeStep || 1;
+        remote.selectedTeacherId = remote.teachers.some(function(t) { return t.id === keepTeacher; }) ? keepTeacher : (remote.teachers[0] ? remote.teachers[0].id : ``);
+        isRestoring = true;
+        appState = remote;
+        try { localStorage.setItem(LS_KEY, JSON.stringify({ appState: appState, uiFilters: uiFilters })); } catch (e) {}
+        renderAll();
+        isRestoring = false;
+        renderLastUpdate();
+      } catch (e) {
+        isRestoring = false;
+      }
+    }
+
+    async function initSharedSync() {
+      try {
+        if (!(window.claude && typeof window.claude.use === `function`)) return;
+        const db = await window.claude.use(`db`);
+        if (!db) return;
+        sharedDoc = db.doc(`horario/estado`);
+        syncState = `ok`;
+        sharedDoc.onSnapshot(function(snap) {
+          if (!snap.exists) {
+            if (firstSnapshot) scheduleRemoteSave();
+            firstSnapshot = false;
+            return;
+          }
+          const data = snap.data();
+          const isFirst = firstSnapshot;
+          firstSnapshot = false;
+          if (!data || data.json === lastWrittenJson) return;
+          if (isFirst || String(data.updatedAt || ``) > String(appState.lastUpdated || ``)) applyRemote(data);
+        }, function() {
+          syncState = `local`;
+          renderLastUpdate();
+        });
+        renderLastUpdate();
+      } catch (e) {}
+    }
+
+    async function persistState() {
+      if (!isRestoring) {
+        appState.lastUpdated = new Date().toISOString();
+        try { localStorage.setItem(LS_KEY, JSON.stringify({ appState: appState, uiFilters: uiFilters })); } catch (e) {}
+        scheduleRemoteSave();
+      }
+      renderLastUpdate();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          console.error(`Erro ao persistir estado:`, err);
+        }
+      }
+    }
+
+    function showBanner(message, type) {
+      const banner = document.getElementById(`global-banner`);
+      const text = document.getElementById(`global-banner-text`);
+      if (!banner || !text) return;
+      banner.className = `inline-banner no-print is-visible` + (type ? ` is-` + type : ``);
+      text.textContent = message;
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById(`global-banner`);
+      if (banner) banner.classList.remove(`is-visible`);
+    }
+
+    function getSelectedTeacher() {
+      const found = appState.teachers.find(function(t) { return t.id === appState.selectedTeacherId; });
+      return found || appState.teachers[0] || null;
+    }
+
+    function getTeacherDisciplines(teacherId) {
+      return appState.disciplines.filter(function(d) { return d.teacherId === teacherId; });
+    }
+
+    function getTeacherWeeklyHours(teacherId) {
+      return getTeacherDisciplines(teacherId).reduce(function(sum, d) { return sum + (Number(d.weeklyHours) || 0); }, 0);
+    }
+
+    function getTeacherNameById(teacherId) {
+      const t = appState.teachers.find(function(item) { return item.id === teacherId; });
+      return t ? t.name : `Docente não identificado`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function goToStep(stepNum) {
+      appState.activeStep = stepNum;
+      [1, 2, 3].forEach(function(n) {
+        const tab = document.getElementById(`step-tab-` + n);
+        const panel = document.getElementById(`step-panel-` + n);
+        if (tab) tab.classList.toggle(`is-active`, n === stepNum);
+        if (panel) panel.classList.toggle(`is-active`, n === stepNum);
+      });
+      renderAll();
+      persistState();
+    }
+
+    function selectTeacher(teacherId) {
+      appState.selectedTeacherId = teacherId;
+      renderAll();
+      persistState();
+    }
+
+    function updateTeacherField(field, value) {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      teacher[field] = value;
+      teacher.saved = false;
+      renderKPIs();
+      renderStep1Summary();
+      renderStep2Context();
+      renderStep3Espelho();
+      renderConsolidatedTable();
+      persistState();
+    }
+
+    function toggleAvailability(dayKey, shiftKey) {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      if (!teacher.availability) teacher.availability = {};
+      if (!Array.isArray(teacher.availability[dayKey])) teacher.availability[dayKey] = [];
+      const arr = teacher.availability[dayKey];
+      const idx = arr.indexOf(shiftKey);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        arr.push(shiftKey);
+      }
+      teacher.saved = false;
+      renderAvailabilityMatrix();
+      renderStep3Espelho();
+      persistState();
+    }
+
+    function applyAvailabilityPreset(preset) {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const map = {
+        MT: [`M`, `T`],
+        TN: [`T`, `N`],
+        ALL: [`M`, `T`, `N`],
+        CLEAR: []
+      };
+      const shifts = map[preset] || [];
+      teacher.availability = {};
+      DAYS.forEach(function(d) {
+        teacher.availability[d.key] = shifts.slice();
+      });
+      teacher.saved = false;
+      renderAvailabilityMatrix();
+      renderStep3Espelho();
+      persistState();
+    }
+
+    function allocateDiscipline(discId) {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const disc = appState.disciplines.find(function(d) { return d.id === discId; });
+      if (!disc) return;
+      const prevTeacherId = disc.teacherId;
+      disc.teacherId = teacher.id;
+      teacher.saved = false;
+      if (prevTeacherId && prevTeacherId !== teacher.id) {
+        const prevTeacher = appState.teachers.find(function(t) { return t.id === prevTeacherId; });
+        if (prevTeacher) prevTeacher.saved = false;
+      }
+      showBanner(`✓ Disciplina "` + disc.name + `" (` + disc.weeklyHours + ` h-aula) alocada para ` + teacher.name + `.`, `success`);
+      renderAll();
+      persistState();
+    }
+
+    function unallocateDiscipline(discId) {
+      const disc = appState.disciplines.find(function(d) { return d.id === discId; });
+      if (!disc) return;
+      const prevId = disc.teacherId;
+      disc.teacherId = null;
+      if (prevId) {
+        const prevTeacher = appState.teachers.find(function(t) { return t.id === prevId; });
+        if (prevTeacher) prevTeacher.saved = false;
+      }
+      showBanner(`⚠️ Disciplina "` + disc.name + `" marcada como NÃO ALOCADA.`, `warning`);
+      renderAll();
+      persistState();
+    }
+
+    function setFilterCourse(course) {
+      uiFilters.course = course;
+      renderCourseChips();
+      renderDisciplineCards();
+    }
+
+    function setFilterSearch(val) {
+      uiFilters.search = String(val || ``).trim().toLowerCase();
+      renderDisciplineCards();
+    }
+
+    function setFilterStatus(val) {
+      uiFilters.status = val;
+      renderDisciplineCards();
+    }
+
+    function setFilterArea(val) {
+      uiFilters.area = val;
+      renderDisciplineCards();
+    }
+
+    // Modal 1: Cadastrar Novo Docente
+    function openNewTeacherModal() {
+      const modal = document.getElementById(`modal-new-teacher`);
+      const nameInput = document.getElementById(`new-teacher-name`);
+      const errEl = document.getElementById(`new-teacher-name-error`);
+      if (nameInput) nameInput.value = ``;
+      if (errEl) {
+        errEl.textContent = ``;
+        errEl.classList.remove(`is-visible`);
+      }
+      if (modal) modal.classList.add(`is-open`);
+      if (nameInput) nameInput.focus();
+    }
+
+    function closeNewTeacherModal() {
+      const modal = document.getElementById(`modal-new-teacher`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function submitNewTeacher() {
+      const nameInput = document.getElementById(`new-teacher-name`);
+      const areaSelect = document.getElementById(`new-teacher-area`);
+      const regimeSelect = document.getElementById(`new-teacher-regime`);
+      const errEl = document.getElementById(`new-teacher-name-error`);
+
+      if (!nameInput || !areaSelect || !regimeSelect) return;
+
+      const rawName = nameInput.value.trim();
+      if (rawName.length < 3) {
+        if (errEl) {
+          errEl.textContent = `Informe o nome completo do professor (mínimo de 3 caracteres).`;
+          errEl.classList.add(`is-visible`);
+        }
+        nameInput.focus();
+        return;
+      }
+
+      const duplicate = appState.teachers.some(function(t) {
+        return t.name.trim().toLowerCase() === rawName.toLowerCase();
+      });
+      if (duplicate) {
+        if (errEl) {
+          errEl.textContent = `Já existe um docente cadastrado com esse nome na lista oficial.`;
+          errEl.classList.add(`is-visible`);
+        }
+        nameInput.focus();
+        return;
+      }
+
+      const newId = `t-custom-` + Date.now();
+      const newTeacher = {
+        id: newId,
+        name: rawName,
+        area: areaSelect.value,
+        regime: regimeSelect.value,
+        availability: { seg: [`M`, `T`], ter: [`M`, `T`], qua: [`M`, `T`], qui: [`M`, `T`], sex: [`M`] },
+        notes: ``,
+        saved: false,
+        isCustom: true
+      };
+
+      appState.teachers.push(newTeacher);
+      appState.selectedTeacherId = newId;
+      closeNewTeacherModal();
+      goToStep(1);
+      showBanner(`✓ Novo docente "` + newTeacher.name + `" (` + newTeacher.area + ` • ` + newTeacher.regime + `) adicionado à lista oficial. Configure turnos e avance para Etapa 2 para vincular disciplinas.`, `success`);
+      persistState();
+    }
+
+    // Modal 2: Cadastrar Nova Disciplina / Modificar
+    function openDisciplineModal(preselectDiscId) {
+      const modal = document.getElementById(`modal-discipline`);
+      const select = document.getElementById(`disc-edit-select`);
+      const errEl = document.getElementById(`disc-name-error`);
+      if (errEl) {
+        errEl.textContent = ``;
+        errEl.classList.remove(`is-visible`);
+      }
+
+      if (select) {
+        let opts = `<option value="NEW">➕ Cadastrar Nova Disciplina</option>`;
+        appState.disciplines.forEach(function(d) {
+          opts += `<option value="` + escapeHTML(d.id) + `">` + escapeHTML(d.course + ` — ` + d.turma + ` — ` + d.name) + `</option>`;
+        });
+        select.innerHTML = opts;
+        select.value = preselectDiscId || `NEW`;
+        loadDisciplineIntoModal(select.value);
+      }
+
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function closeDisciplineModal() {
+      const modal = document.getElementById(`modal-discipline`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function deleteDisciplineFromModal(btn) {
+      const selectEl = document.getElementById(`disc-edit-select`);
+      if (!selectEl || selectEl.value === `NEW`) return;
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Confirmar Exclusão`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `🗑️ Excluir Disciplina`;
+          }
+        }, 5000);
+        return;
+      }
+      const idx = appState.disciplines.findIndex(function(d) { return d.id === selectEl.value; });
+      if (idx < 0) return;
+      const disc = appState.disciplines[idx];
+      if (disc.teacherId) {
+        const owner = appState.teachers.find(function(t) { return t.id === disc.teacherId; });
+        if (owner) owner.saved = false;
+      }
+      appState.disciplines.splice(idx, 1);
+      closeDisciplineModal();
+      renderAll();
+      persistState();
+      showBanner(`🗑️ Disciplina "` + disc.name + `" (` + disc.course + ` • ` + disc.turma + `) excluída do catálogo.`, `warning`);
+    }
+
+    function loadDisciplineIntoModal(discId) {
+      const courseEl = document.getElementById(`disc-course`);
+      const turmaEl = document.getElementById(`disc-turma`);
+      const nameEl = document.getElementById(`disc-name`);
+      const hoursEl = document.getElementById(`disc-hours`);
+      const areaEl = document.getElementById(`disc-area`);
+      const shiftEl = document.getElementById(`disc-shift`);
+
+      if (!courseEl || !turmaEl || !nameEl || !hoursEl || !areaEl || !shiftEl) return;
+
+      const delBtn = document.getElementById(`disc-delete-btn`);
+      if (delBtn) {
+        delBtn.style.display = discId === `NEW` ? `none` : `inline-flex`;
+        delBtn.dataset.armed = `false`;
+        delBtn.textContent = `🗑️ Excluir Disciplina`;
+      }
+
+      if (discId === `NEW`) {
+        courseEl.value = uiFilters.course !== `ALL` ? uiFilters.course : `BECA`;
+        turmaEl.value = `1º Semestre`;
+        nameEl.value = ``;
+        hoursEl.value = `4`;
+        areaEl.value = `Mecânica`;
+        shiftEl.value = `Manhã`;
+        return;
+      }
+
+      const disc = appState.disciplines.find(function(d) { return d.id === discId; });
+      if (!disc) return;
+      courseEl.value = disc.course;
+      turmaEl.value = disc.turma;
+      nameEl.value = disc.name;
+      hoursEl.value = String(disc.weeklyHours);
+      areaEl.value = disc.area;
+      shiftEl.value = disc.shift;
+    }
+
+    function submitDisciplineModal() {
+      const selectEl = document.getElementById(`disc-edit-select`);
+      const courseEl = document.getElementById(`disc-course`);
+      const turmaEl = document.getElementById(`disc-turma`);
+      const nameEl = document.getElementById(`disc-name`);
+      const hoursEl = document.getElementById(`disc-hours`);
+      const areaEl = document.getElementById(`disc-area`);
+      const shiftEl = document.getElementById(`disc-shift`);
+      const errEl = document.getElementById(`disc-name-error`);
+
+      if (!selectEl || !courseEl || !turmaEl || !nameEl || !hoursEl || !areaEl || !shiftEl) return;
+
+      const nameVal = nameEl.value.trim();
+      const turmaVal = turmaEl.value.trim() || `Turma Única`;
+      const hoursVal = Math.max(1, Math.min(16, Number(hoursEl.value) || 2));
+
+      if (nameVal.length < 2) {
+        if (errEl) {
+          errEl.textContent = `Informe o nome da disciplina.`;
+          errEl.classList.add(`is-visible`);
+        }
+        nameEl.focus();
+        return;
+      }
+
+      if (selectEl.value === `NEW`) {
+        const newDisc = {
+          id: `d-custom-` + Date.now(),
+          course: courseEl.value,
+          turma: turmaVal,
+          name: nameVal,
+          weeklyHours: hoursVal,
+          area: areaEl.value,
+          shift: shiftEl.value,
+          teacherId: null,
+          isCustom: true
+        };
+        appState.disciplines.unshift(newDisc);
+        showBanner(`✓ Nova disciplina "` + newDisc.name + `" (` + newDisc.course + ` • ` + newDisc.turma + `) adicionada ao catálogo.`, `success`);
+      } else {
+        const disc = appState.disciplines.find(function(d) { return d.id === selectEl.value; });
+        if (disc) {
+          disc.course = courseEl.value;
+          disc.turma = turmaVal;
+          disc.name = nameVal;
+          disc.weeklyHours = hoursVal;
+          disc.area = areaEl.value;
+          disc.shift = shiftEl.value;
+          showBanner(`✓ Disciplina "` + disc.name + `" atualizada com sucesso.`, `success`);
+        }
+      }
+
+      closeDisciplineModal();
+      renderAll();
+      persistState();
+    }
+
+    // Carregar Base Inicial (2026.2/2027.1) com confirmação inline em dois cliques
+    function loadInitialBase(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Confirmar Carga da Base 2026.2/2027.1`;
+        setTimeout(function() {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `📥 Carregar Base Inicial (2026.2/2027.1)`;
+          }
+        }, 5000);
+        return;
+      }
+
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `📥 Carregar Base Inicial (2026.2/2027.1)`;
+      }
+
+      appState.teachers = buildInitialTeachers();
+      appState.disciplines = buildInitialDisciplines(true);
+      appState.selectedTeacherId = `t-gilderlan`;
+      uiFilters = { course: `ALL`, search: ``, status: `ALL`, area: `ALL` };
+
+      const searchEl = document.getElementById(`step2-search`);
+      const statusEl = document.getElementById(`step2-status-filter`);
+      const areaEl = document.getElementById(`step2-area-filter`);
+      if (searchEl) searchEl.value = ``;
+      if (statusEl) statusEl.value = `ALL`;
+      if (areaEl) areaEl.value = `ALL`;
+
+      renderAll();
+      persistState();
+      showBanner(`📥 Base Inicial (2026.2/2027.1) carregada: ` + appState.teachers.length + ` docentes da Unidade de Indústria e ` + appState.disciplines.length + ` disciplinas restaurados.`, `success`);
+    }
+
+    // Etapa 3: Trava Portaria 750/2024 & Salvar Cadastro
+    function saveCurrentTeacher() {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const hours = getTeacherWeeklyHours(teacher.id);
+
+      if (hours < PORTARIA_MIN_HOURS) {
+        showBanner(`🔒 Trava da Portaria 750/2024 ativa: ` + teacher.name + ` possui apenas ` + hours + ` h-aula (mínimo exigido: 10 h-aula). Aloque mais disciplinas na Etapa 2 antes de salvar.`, `error`);
+        return;
+      }
+
+      teacher.saved = true;
+      renderAll();
+      persistState();
+      showBanner(`💾 Cadastro de ` + teacher.name + ` salvo com sucesso (` + hours + ` h-aula — em conformidade com a Portaria 750/2024).`, `success`);
+    }
+
+    function registerNextTeacher() {
+      const currentIdx = appState.teachers.findIndex(function(t) { return t.id === appState.selectedTeacherId; });
+      const nextUnsaved = appState.teachers.find(function(t, idx) {
+        return idx !== currentIdx && !t.saved;
+      });
+      if (nextUnsaved) {
+        appState.selectedTeacherId = nextUnsaved.id;
+        goToStep(1);
+        showBanner(`→ Avançado para o próximo docente pendente: ` + nextUnsaved.name + `.`, `success`);
+      } else {
+        const nextIdx = (currentIdx + 1) % appState.teachers.length;
+        appState.selectedTeacherId = appState.teachers[nextIdx].id;
+        goToStep(1);
+        showBanner(`→ Selecionado próximo docente da lista: ` + appState.teachers[nextIdx].name + `.`, `success`);
+      }
+    }
+
+    function printEspelho() {
+      try { window.print(); } catch (e) {}
+      setTimeout(function() {
+        showBanner(`🖨️ Se a janela de impressão não abriu, use "Baixar Espelho": abra o arquivo salvo e imprima (Ctrl+P) ou salve como PDF.`, `warning`);
+      }, 500);
+    }
+
+    function saveTextFile(filename, content, mime) {
+      function legacy() {
+        try {
+          const blob = new Blob([content], { type: mime + `;charset=utf-8;` });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement(`a`);
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+          showBanner(`💾 Arquivo gerado: ` + filename, `success`);
+        } catch (e) {
+          showBanner(`Não foi possível gerar o arquivo neste ambiente.`, `error`);
+        }
+      }
+      if (window.claude && typeof window.claude.use === `function`) {
+        window.claude.use(`downloads`).then(function(dl) {
+          if (!dl) { legacy(); return; }
+          return dl.save({ filename: filename, data: content }).then(function() {
+            showBanner(`💾 Arquivo salvo: ` + filename + `. Abra-o e use Ctrl+P para imprimir ou salvar em PDF.`, `success`);
+          }).catch(function(err) {
+            if (err && err.code === `declined`) showBanner(`Download cancelado.`, `warning`);
+            else showBanner(`Não foi possível salvar o arquivo.`, `error`);
+          });
+        }).catch(legacy);
+      } else {
+        legacy();
+      }
+    }
+
+    function downloadEspelhoHTML() {
+      const t = getSelectedTeacher();
+      if (!t) return;
+      const discs = getTeacherDisciplines(t.id);
+      const total = getTeacherWeeklyHours(t.id);
+      const rows = discs.length === 0
+        ? `<tr><td colspan="5">Nenhuma disciplina alocada.</td></tr>`
+        : discs.map(function(d) {
+            return `<tr><td>` + escapeHTML(d.course) + `</td><td>` + escapeHTML(d.turma) + `</td><td>` + escapeHTML(d.name) + `</td><td>` + escapeHTML(d.shift) + `</td><td style="text-align:right">` + d.weeklyHours + `</td></tr>`;
+          }).join(``);
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Espelho — ` + escapeHTML(t.name) + `</title>` +
+        `<style>body{font-family:Arial,sans-serif;margin:24px;color:#161616}h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;font-weight:normal;margin:0 0 16px;color:#525252}` +
+        `table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #8d8d8d;padding:6px 8px;font-size:13px;text-align:left}th{background:#e0e0e0}p{font-size:13px;margin:4px 0}</style></head><body>` +
+        `<h1>IFPB Campus Cajazeiras — Unidade de Indústria</h1><h2>Espelho Individual do Docente — HORÁRIO 2027.1</h2>` +
+        `<p><strong>Docente:</strong> ` + escapeHTML(t.name) + `</p><p><strong>Núcleo/Área:</strong> ` + escapeHTML(t.area) + `</p><p><strong>Regime:</strong> ` + escapeHTML(t.regime) + `</p>` +
+        `<p><strong>Carga semanal:</strong> ` + total + ` h-aula (` + (total >= PORTARIA_MIN_HOURS ? `conforme Portaria 750/2024` : `abaixo do mínimo da Portaria 750/2024`) + `)</p>` +
+        `<p><strong>Disponibilidade:</strong> ` + escapeHTML(formatAvailabilitySummary(t)) + `</p>` +
+        `<table><thead><tr><th>Bloco/Curso</th><th>Turma</th><th>Disciplina</th><th>Turno</th><th>h-aula/sem</th></tr></thead><tbody>` + rows + `</tbody></table>` +
+        `<p><strong>Observações:</strong> ` + escapeHTML(t.notes || `—`) + `</p>` +
+        `<p style="margin-top:40px">Assinatura do docente: ______________________________</p></body></html>`;
+      const safe = t.name.replace(/[^A-Za-z0-9À-ÿ]+/g, `_`).replace(/^_+|_+$/g, ``);
+      saveTextFile(`espelho_` + safe + `_2027_1.html`, html, `text/html`);
+    }
+
+    function openCopyModal(text) {
+      const m = document.getElementById(`modal-copy`);
+      const ta = document.getElementById(`copy-textarea`);
+      if (ta) ta.value = text;
+      if (m) m.classList.add(`is-open`);
+      if (ta) { ta.focus(); ta.select(); }
+    }
+
+    function closeCopyModal() {
+      const m = document.getElementById(`modal-copy`);
+      if (m) m.classList.remove(`is-open`);
+    }
+
+    function buildEspelhoPlainText(teacher) {
+      const discs = getTeacherDisciplines(teacher.id);
+      const total = getTeacherWeeklyHours(teacher.id);
+      const availText = formatAvailabilitySummary(teacher);
+      let lines = [
+        `IFPB CAMPUS CAJAZEIRAS — UNIDADE DE INDÚSTRIA`,
+        `ESPELHO INDIVIDUAL DO DOCENTE — HORÁRIO 2027.1`,
+        `==================================================`,
+        `Docente: ` + teacher.name,
+        `Núcleo/Área: ` + teacher.area,
+        `Regime: ` + teacher.regime,
+        `Carga Semanal: ` + total + ` h-aula (` + (total >= PORTARIA_MIN_HOURS ? `CONFORME Portaria 750/2024` : `ABAIXO DO MÍNIMO Portaria 750/2024`) + `)`,
+        `Disponibilidade: ` + availText,
+        ``,
+        `DISCIPLINAS ALOCADAS:`
+      ];
+      if (discs.length === 0) {
+        lines.push(`- Nenhuma disciplina alocada.`);
+      } else {
+        discs.forEach(function(d) {
+          lines.push(`- [` + d.course + ` / ` + d.turma + `] ` + d.name + ` | ` + d.shift + ` | ` + d.weeklyHours + ` h-aula`);
+        });
+      }
+      if (teacher.notes) {
+        lines.push(``);
+        lines.push(`Observações: ` + teacher.notes);
+      }
+      return lines.join(`\n`);
+    }
+
+    function copyEspelho() {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const text = buildEspelhoPlainText(teacher);
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function() {
+          showBanner(`📋 Espelho Individual de ` + teacher.name + ` copiado para a área de transferência.`, `success`);
+        }).catch(function() {
+          fallbackCopyText(text, teacher.name);
+        });
+      } else {
+        fallbackCopyText(text, teacher.name);
+      }
+    }
+
+    function fallbackCopyText(text, teacherName) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.left = `-9999px`;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand(`copy`);
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      if (ok) {
+        showBanner(`📋 Espelho Individual de ` + teacherName + ` copiado para a área de transferência.`, `success`);
+      } else {
+        openCopyModal(text);
+      }
+    }
+
+    function exportConsolidatedCSV() {
+      const header = [
+        `Docente`,
+        `Nucleo_Area`,
+        `Regime`,
+        `Qtd_Disciplinas`,
+        `Total_Horas_Aula_Semanal`,
+        `Status_Portaria_750_2024`,
+        `Status_Cadastro`,
+        `Disponibilidade_Turnos`,
+        `Disciplinas_Alocadas`,
+        `Observacoes`
+      ];
+
+      function csvCell(val) {
+        const s = String(val || ``).replace(/"/g, `""`);
+        return `"` + s + `"`;
+      }
+
+      const rows = [header.map(csvCell).join(`;`)];
+
+      appState.teachers.forEach(function(t) {
+        const discs = getTeacherDisciplines(t.id);
+        const totalHours = getTeacherWeeklyHours(t.id);
+        const portariaStatus = totalHours >= PORTARIA_MIN_HOURS ? `Conforme (>= 10 h-aula)` : `Abaixo do minimo (< 10 h-aula)`;
+        const cadastroStatus = t.saved ? `Salvo` : `Pendente`;
+        const availStr = formatAvailabilitySummary(t);
+        const discStr = discs.map(function(d) {
+          return d.course + ` ` + d.turma + ` - ` + d.name + ` (` + d.weeklyHours + `h, ` + d.shift + `)`;
+        }).join(` | `);
+
+        rows.push([
+          t.name,
+          t.area,
+          t.regime,
+          discs.length,
+          totalHours,
+          portariaStatus,
+          cadastroStatus,
+          availStr,
+          discStr || `Nenhuma`,
+          t.notes || ``
+        ].map(csvCell).join(`;`));
+      });
+
+      // Add unallocated disciplines summary section at the bottom of CSV
+      const unallocated = appState.disciplines.filter(function(d) { return !d.teacherId; });
+      rows.push(``);
+      rows.push([`DISCIPLINAS NAO ALOCADAS`, `Bloco_Curso`, `Turma`, `Disciplina`, `Carga_Semanal`, `Area`, `Turno`].map(csvCell).join(`;`));
+      unallocated.forEach(function(d) {
+        rows.push([`NAO ALOCADA`, d.course, d.turma, d.name, d.weeklyHours, d.area, d.shift].map(csvCell).join(`;`));
+      });
+
+      const csvContent = `\uFEFF` + rows.join(`\r\n`);
+      const filename = `distribuicao_horario_2027_1_consolidada.csv`;
+
+      function legacyDownload() {
+        try {
+          const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement(`a`);
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+          showBanner(`📥 Distribuição Total Consolidada exportada (` + filename + `).`, `success`);
+        } catch (e) {
+          showBanner(`Não foi possível gerar o arquivo CSV neste ambiente.`, `error`);
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({ content: csvContent, contentType: `text/csv`, encoding: `UTF-8`, filename: filename });
+        showBanner(`📥 Distribuição Total Consolidada exportada (` + filename + `).`, `success`);
+        return;
+      }
+
+      if (window.claude && typeof window.claude.use === `function`) {
+        window.claude.use(`downloads`).then(function(dl) {
+          if (!dl) { legacyDownload(); return; }
+          return dl.save({ filename: filename, data: csvContent }).then(function() {
+            showBanner(`📥 Distribuição Total Consolidada exportada (` + filename + `).`, `success`);
+          }).catch(function(err) {
+            if (err && err.code === `declined`) {
+              showBanner(`Download cancelado.`, `warning`);
+            } else {
+              showBanner(`Não foi possível salvar o CSV (` + ((err && err.code) || `erro`) + `).`, `error`);
+            }
+          });
+        }).catch(function() { legacyDownload(); });
+      } else {
+        legacyDownload();
+      }
+    }
+
+    function formatAvailabilitySummary(teacher) {
+      if (!teacher || !teacher.availability) return `Não informada`;
+      const parts = [];
+      DAYS.forEach(function(d) {
+        const arr = teacher.availability[d.key] || [];
+        if (arr.length > 0) {
+          parts.push(d.label.slice(0, 3) + `: ` + arr.join(`/`));
+        }
+      });
+      return parts.length > 0 ? parts.join(` • `) : `Nenhum turno selecionado`;
+    }
+
+    // Renderers
+    function renderKPIs() {
+      const totalTeachers = appState.teachers.length;
+      const savedTeachers = appState.teachers.filter(function(t) { return t.saved; }).length;
+      const allocatedDiscs = appState.disciplines.filter(function(d) { return Boolean(d.teacherId); });
+      const unallocatedDiscs = appState.disciplines.filter(function(d) { return !d.teacherId; });
+      const allocatedHours = allocatedDiscs.reduce(function(sum, d) { return sum + (Number(d.weeklyHours) || 0); }, 0);
+      const compliantTeachers = appState.teachers.filter(function(t) { return getTeacherWeeklyHours(t.id) >= PORTARIA_MIN_HOURS; }).length;
+
+      const elTeachers = document.getElementById(`kpi-teachers`);
+      const elTeachersSub = document.getElementById(`kpi-teachers-sub`);
+      const elAlloc = document.getElementById(`kpi-allocated`);
+      const elAllocSub = document.getElementById(`kpi-allocated-sub`);
+      const elUnalloc = document.getElementById(`kpi-unallocated`);
+      const elUnallocSub = document.getElementById(`kpi-unallocated-sub`);
+      const elPort = document.getElementById(`kpi-portaria`);
+
+      if (elTeachers) elTeachers.textContent = String(totalTeachers);
+      if (elTeachersSub) elTeachersSub.textContent = savedTeachers + ` com cadastro salvo`;
+      if (elAlloc) elAlloc.textContent = String(allocatedDiscs.length);
+      if (elAllocSub) elAllocSub.textContent = allocatedHours + ` h-aula distribuídas`;
+      if (elUnalloc) elUnalloc.textContent = String(unallocatedDiscs.length);
+      if (elUnallocSub) elUnallocSub.textContent = unallocatedDiscs.length === 0 ? `100% do catálogo alocado` : `Aguardando atribuição`;
+      if (elPort) elPort.textContent = compliantTeachers + ` / ` + totalTeachers;
+    }
+
+    function renderTeacherDropdowns() {
+      const ids = [`step1-teacher-select`, `step2-quick-teacher`, `step3-teacher-select`];
+      const optionsHTML = appState.teachers.map(function(t) {
+        const hrs = getTeacherWeeklyHours(t.id);
+        const flag = hrs >= PORTARIA_MIN_HOURS ? `✓` : `⚠️`;
+        return `<option value="` + escapeHTML(t.id) + `">` + escapeHTML(t.name + ` — ` + t.area + ` (` + t.regime + `) [` + hrs + `h ` + flag + `]`) + `</option>`;
+      }).join(``);
+
+      ids.forEach(function(elId) {
+        const sel = document.getElementById(elId);
+        if (sel) {
+          sel.innerHTML = optionsHTML;
+          sel.value = appState.selectedTeacherId;
+        }
+      });
+
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const areaEl = document.getElementById(`step1-teacher-area`);
+      const regimeEl = document.getElementById(`step1-teacher-regime`);
+      const notesEl = document.getElementById(`step1-teacher-notes`);
+      if (areaEl) areaEl.value = teacher.area;
+      if (regimeEl) regimeEl.value = teacher.regime;
+      if (notesEl) notesEl.value = teacher.notes || ``;
+    }
+
+    function renderAvailabilityMatrix() {
+      const tbody = document.getElementById(`avail-matrix-body`);
+      const teacher = getSelectedTeacher();
+      if (!tbody || !teacher) return;
+
+      let html = ``;
+      SHIFTS.forEach(function(shift) {
+        html += `<tr><td>` + escapeHTML(shift.label) + `</td>`;
+        DAYS.forEach(function(day) {
+          const isOn = teacher.availability && Array.isArray(teacher.availability[day.key]) && teacher.availability[day.key].indexOf(shift.key) >= 0;
+          html += `<td><button type="button" class="avail-toggle` + (isOn ? ` is-on` : ``) + `" onclick="toggleAvailability('` + day.key + `', '` + shift.key + `')">` + (isOn ? `Disponível` : `—`) + `</button></td>`;
+        });
+        html += `</tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderStep1Summary() {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const discs = getTeacherDisciplines(teacher.id);
+      const hours = getTeacherWeeklyHours(teacher.id);
+      const compliant = hours >= PORTARIA_MIN_HOURS;
+      const pct = Math.min(100, Math.round((hours / PORTARIA_MIN_HOURS) * 100));
+
+      const nameEl = document.getElementById(`step1-summary-name`);
+      const metaEl = document.getElementById(`step1-summary-meta`);
+      const boxEl = document.getElementById(`step1-portaria-box`);
+      const hrsEl = document.getElementById(`step1-portaria-hours`);
+      const barEl = document.getElementById(`step1-portaria-bar`);
+      const msgEl = document.getElementById(`step1-portaria-msg`);
+      const listEl = document.getElementById(`step1-assigned-list`);
+
+      if (nameEl) nameEl.textContent = teacher.name;
+      if (metaEl) metaEl.textContent = teacher.area + ` • Regime ` + teacher.regime + ` • ` + (teacher.saved ? `Cadastro Salvo ✓` : `Cadastro Pendente`);
+      if (boxEl) boxEl.className = `portaria-box` + (compliant ? ` is-compliant` : ``);
+      if (hrsEl) hrsEl.textContent = hours + ` / ` + PORTARIA_MIN_HOURS + ` h-aula`;
+      if (barEl) barEl.style.width = pct + `%`;
+      if (msgEl) {
+        msgEl.textContent = compliant
+          ? `✓ Atende ao mínimo de 10 h-aula da Portaria 750/2024.`
+          : `⚠️ Faltam ` + (PORTARIA_MIN_HOURS - hours) + ` h-aula para atingir a trava mínima da Portaria 750/2024.`;
+      }
+
+      if (listEl) {
+        if (discs.length === 0) {
+          listEl.innerHTML = `<p class="helper-text">Nenhuma disciplina vinculada ainda. Avance para a Etapa 2 para alocar.</p>`;
+        } else {
+          listEl.innerHTML = discs.map(function(d) {
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); padding:var(--space-xs) 0; border-bottom:var(--rule);">
+              <div>
+                <strong>` + escapeHTML(d.name) + `</strong>
+                <div class="label-mono">` + escapeHTML(d.course + ` • ` + d.turma + ` • ` + d.weeklyHours + `h`) + `</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger-outline" onclick="unallocateDiscipline('` + escapeHTML(d.id) + `')">Remover</button>
+            </div>`;
+          }).join(``);
+        }
+      }
+    }
+
+    function renderStep2Context() {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const hours = getTeacherWeeklyHours(teacher.id);
+      const infoEl = document.getElementById(`step2-active-teacher-info`);
+      const subEl = document.getElementById(`step2-active-teacher-sub`);
+      if (infoEl) {
+        infoEl.textContent = teacher.name + ` (` + teacher.area + ` • ` + teacher.regime + `)`;
+      }
+      if (subEl) {
+        subEl.textContent = `Carga alocada: ` + hours + ` h-aula — ` + (hours >= PORTARIA_MIN_HOURS ? `✓ Mínimo Portaria 750/2024 atingido` : `⚠️ Faltam ` + (PORTARIA_MIN_HOURS - hours) + ` h-aula para o mínimo de 10 h-aula`);
+      }
+    }
+
+    function renderCourseChips() {
+      const container = document.getElementById(`course-filter-chips`);
+      if (!container) return;
+
+      container.innerHTML = COURSE_BLOCKS.map(function(block) {
+        const list = block === `ALL`
+          ? appState.disciplines
+          : appState.disciplines.filter(function(d) { return d.course === block; });
+        const unallocCount = list.filter(function(d) { return !d.teacherId; }).length;
+        const label = block === `ALL` ? `Todos os Cursos` : block;
+        const activeClass = uiFilters.course === block ? ` is-active` : ``;
+        return `<button type="button" class="filter-chip` + activeClass + `" onclick="setFilterCourse('` + escapeHTML(block) + `')">
+          <span>` + escapeHTML(label) + `</span>
+          <span class="chip-count">` + list.length + (unallocCount > 0 ? ` (` + unallocCount + ` pend.)` : ``) + `</span>
+        </button>`;
+      }).join(``);
+    }
+
+    function renderDisciplineCards() {
+      const container = document.getElementById(`discipline-cards-container`);
+      const teacher = getSelectedTeacher();
+      if (!container || !teacher) return;
+
+      const filtered = appState.disciplines.filter(function(d) {
+        if (uiFilters.course !== `ALL` && d.course !== uiFilters.course) return false;
+        if (uiFilters.area !== `ALL` && d.area !== uiFilters.area) return false;
+        if (uiFilters.status === `UNALLOCATED` && d.teacherId) return false;
+        if (uiFilters.status === `ALLOCATED` && !d.teacherId) return false;
+        if (uiFilters.status === `CURRENT_TEACHER` && d.teacherId !== teacher.id) return false;
+        if (uiFilters.search) {
+          const hay = (d.name + ` ` + d.turma + ` ` + d.course + ` ` + d.area).toLowerCase();
+          if (hay.indexOf(uiFilters.search) === -1) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <strong>Nenhuma disciplina encontrada para os filtros atuais.</strong>
+          <p class="helper-text">Ajuste os filtros de curso, status ou busca, ou cadastre uma nova disciplina customizada.</p>
+          <div><button type="button" class="btn btn-sm" onclick="setFilterCourse('ALL')">Mostrar Todos os Cursos</button></div>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(function(d) {
+        const isAllocated = Boolean(d.teacherId);
+        const ownerName = isAllocated ? getTeacherNameById(d.teacherId) : ``;
+        const isCurrentOwner = isAllocated && d.teacherId === teacher.id;
+
+        const cardClass = isAllocated ? `disc-card is-allocated` : `disc-card is-unallocated`;
+        const badgeHTML = isAllocated
+          ? `<span class="status-pill is-green">✓ ALOCADA - ` + escapeHTML(ownerName) + `</span>`
+          : `<span class="status-pill is-red">⚠️ NÃO ALOCADA</span>`;
+
+        let actionButtons = ``;
+        if (!isAllocated) {
+          actionButtons = `<button type="button" class="btn btn-sm btn-success" onclick="allocateDiscipline('` + escapeHTML(d.id) + `')">➕ Alocar para ` + escapeHTML(teacher.name.split(` `).slice(0, 3).join(` `)) + `</button>`;
+        } else if (isCurrentOwner) {
+          actionButtons = `<button type="button" class="btn btn-sm btn-danger-outline" onclick="unallocateDiscipline('` + escapeHTML(d.id) + `')">Remover do Docente</button>`;
+        } else {
+          actionButtons = `<button type="button" class="btn btn-sm btn-secondary" onclick="allocateDiscipline('` + escapeHTML(d.id) + `')">Reatribuir para Atual</button>` +
+            `<button type="button" class="btn btn-sm btn-neutral" onclick="unallocateDiscipline('` + escapeHTML(d.id) + `')">Desalocar</button>`;
+        }
+
+        return `<article class="` + cardClass + `">
+          <div>
+            <div class="disc-card-top">
+              <span class="label-mono">` + escapeHTML(d.course + ` • ` + d.turma) + `</span>
+              ` + badgeHTML + `
+            </div>
+            <h3 class="disc-title" style="margin-top:var(--space-xs);">` + escapeHTML(d.name) + `</h3>
+            <div class="disc-meta" style="margin-top:var(--space-xs);">
+              <span>` + d.weeklyHours + ` h-aula/sem</span>
+              <span>•</span>
+              <span>` + escapeHTML(d.area) + `</span>
+              <span>•</span>
+              <span>Turno: ` + escapeHTML(d.shift) + `</span>
+            </div>
+          </div>
+          <div class="disc-actions">
+            ` + actionButtons + `
+            <button type="button" class="btn btn-sm btn-neutral" onclick="openDisciplineModal('` + escapeHTML(d.id) + `')">✏️ Modificar</button>
+          </div>
+        </article>`;
+      }).join(``);
+    }
+
+    function renderStep3Espelho() {
+      const teacher = getSelectedTeacher();
+      if (!teacher) return;
+      const discs = getTeacherDisciplines(teacher.id);
+      const hours = getTeacherWeeklyHours(teacher.id);
+      const compliant = hours >= PORTARIA_MIN_HOURS;
+      const pct = Math.min(100, Math.round((hours / PORTARIA_MIN_HOURS) * 100));
+
+      const nameEl = document.getElementById(`espelho-name`);
+      const areaEl = document.getElementById(`espelho-area`);
+      const regEl = document.getElementById(`espelho-regime`);
+      const hrsEl = document.getElementById(`espelho-total-hours`);
+      const availEl = document.getElementById(`espelho-availability`);
+      const notesEl = document.getElementById(`espelho-notes`);
+      const badgeEl = document.getElementById(`espelho-status-badge`);
+      const tbody = document.getElementById(`espelho-table-body`);
+
+      if (nameEl) nameEl.textContent = teacher.name;
+      if (areaEl) areaEl.textContent = teacher.area;
+      if (regEl) regEl.textContent = teacher.regime;
+      if (hrsEl) hrsEl.textContent = hours + ` h-aula semanais`;
+      if (availEl) availEl.textContent = formatAvailabilitySummary(teacher);
+      if (notesEl) notesEl.textContent = teacher.notes ? teacher.notes : `Sem observações registradas.`;
+      if (badgeEl) {
+        badgeEl.innerHTML = teacher.saved
+          ? `<span class="status-pill is-green">✓ CADASTRO SALVO</span>`
+          : `<span class="status-pill is-warn">RASCUNHO / PENDENTE</span>`;
+      }
+
+      if (tbody) {
+        if (discs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5">Nenhuma disciplina alocada para este docente até o momento.</td></tr>`;
+        } else {
+          let rowsHTML = discs.map(function(d) {
+            return `<tr>
+              <td><strong>` + escapeHTML(d.course) + `</strong></td>
+              <td>` + escapeHTML(d.turma) + `</td>
+              <td>` + escapeHTML(d.name) + `</td>
+              <td>` + escapeHTML(d.shift) + `</td>
+              <td class="num-cell">` + d.weeklyHours + ` h-aula</td>
+            </tr>`;
+          }).join(``);
+          rowsHTML += `<tr>
+            <td colspan="4"><strong>Total Semanal Alocado</strong></td>
+            <td class="num-cell"><strong>` + hours + ` h-aula</strong></td>
+          </tr>`;
+          tbody.innerHTML = rowsHTML;
+        }
+      }
+
+      // Portaria 750/2024 lock box in Step 3
+      const box3 = document.getElementById(`step3-portaria-box`);
+      const hrs3 = document.getElementById(`step3-portaria-hours`);
+      const bar3 = document.getElementById(`step3-portaria-bar`);
+      const msg3 = document.getElementById(`step3-portaria-msg`);
+      const saveBtn = document.getElementById(`btn-save-teacher`);
+
+      if (box3) box3.className = `portaria-box` + (compliant ? ` is-compliant` : ``);
+      if (hrs3) hrs3.textContent = hours + ` / ` + PORTARIA_MIN_HOURS + ` h-aula`;
+      if (bar3) bar3.style.width = pct + `%`;
+      if (msg3) {
+        msg3.textContent = compliant
+          ? `✓ Liberado para salvamento: atende ao mínimo obrigatório de 10 h-aula da Portaria 750/2024.`
+          : `🔒 TRAVA AUTOMÁTICA ATIVA (Portaria 750/2024): O mínimo obrigatório é de 10 h-aula. Faltam ` + (PORTARIA_MIN_HOURS - hours) + ` h-aula para liberar o botão "Salvar Cadastro".`;
+      }
+      if (saveBtn) {
+        saveBtn.disabled = !compliant;
+        saveBtn.textContent = compliant ? `💾 Salvar Cadastro` : `🔒 Salvar Cadastro (Mín. 10 h-aula)`;
+      }
+    }
+
+    function renderConsolidatedTable() {
+      const tbody = document.getElementById(`consolidated-table-body`);
+      const filterEl = document.getElementById(`consolidated-area-filter`);
+      if (!tbody) return;
+      const areaFilter = filterEl ? filterEl.value : `ALL`;
+
+      const list = appState.teachers.filter(function(t) {
+        return areaFilter === `ALL` || t.area === areaFilter;
+      });
+
+      tbody.innerHTML = list.map(function(t) {
+        const discs = getTeacherDisciplines(t.id);
+        const hours = getTeacherWeeklyHours(t.id);
+        const compliant = hours >= PORTARIA_MIN_HOURS;
+        return `<tr>
+          <td><strong>` + escapeHTML(t.name) + `</strong>` + (t.isCustom ? ` <span class="status-pill is-blue">NOVO</span>` : ``) + `</td>
+          <td>` + escapeHTML(t.area) + `</td>
+          <td>` + escapeHTML(t.regime) + `</td>
+          <td class="num-cell">` + discs.length + `</td>
+          <td class="num-cell"><strong>` + hours + ` h</strong></td>
+          <td>` + (compliant ? `<span class="status-pill is-green">✓ Conforme</span>` : `<span class="status-pill is-red">⚠️ &lt; 10h</span>`) + `</td>
+          <td>` + (t.saved ? `<span class="status-pill is-green">Salvo</span>` : `<span class="status-pill is-warn">Pendente</span>`) + `</td>
+          <td><button type="button" class="btn btn-sm btn-neutral" onclick="selectTeacher('` + escapeHTML(t.id) + `')">Ver Espelho</button></td>
+        </tr>`;
+      }).join(``);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTeacherDropdowns();
+      renderAvailabilityMatrix();
+      renderStep1Summary();
+      renderStep2Context();
+      renderCourseChips();
+      renderDisciplineCards();
+      renderStep3Espelho();
+      renderConsolidatedTable();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.teachers) && Array.isArray(saved.disciplines)) {
+            appState = saved;
+          }
+        } catch (err) {
+          console.error(`Erro ao restaurar estado:`, err);
+        }
+      }
+
+      isRestoring = true;
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.appState && Array.isArray(parsed.appState.teachers) && Array.isArray(parsed.appState.disciplines)) {
+            appState = parsed.appState;
+            if (parsed.uiFilters) uiFilters = parsed.uiFilters;
+            if (!appState.teachers.some(function(t) { return t.id === appState.selectedTeacherId; })) {
+              appState.selectedTeacherId = appState.teachers[0] ? appState.teachers[0].id : ``;
+            }
+          }
+        }
+      } catch (e) {}
+
+      goToStep(appState.activeStep || 1);
+      isRestoring = false;
+      renderLastUpdate();
+      initSharedSync();
+      if (appState.lastUpdated) showBanner(`↩️ Estado restaurado do seu navegador (última atualização: ` + formatStamp(appState.lastUpdated) + `).`, ``);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    // Close modals on Escape key
+    document.addEventListener(`keydown`, function(e) {
+      if (e.key === `Escape`) {
+        closeNewTeacherModal();
+        closeDisciplineModal();
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
